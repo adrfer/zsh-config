@@ -1,0 +1,129 @@
+# man zsh
+# man zshoptions
+
+# -- Autoloads
+
+# Tab completion
+autoload -Uz compinit && compinit
+# Color support
+autoload -Uz colors && colors
+# VCS integration (used in prompt)
+autoload -Uz vcs_info
+
+# -- Environment
+
+export EDITOR=vim
+export VISUAL=zed
+
+# -- Aliases
+
+# Navigation
+alias ..='cd ..'
+alias cd..='..'
+
+# Directory listing
+alias ls='ls -hG'
+alias ll='ls -l'
+alias la='ll -A'
+
+# File operations
+alias cp='cp -iv'
+alias mv='mv -iv'
+alias rm='rm -iv'
+
+# Directory creation
+alias mkdir='mkdir -pv'
+alias jump='f() { mkdir "$1" && cd "$1"; }; f'
+
+# Utilities
+alias path='echo -e ${PATH//:/\\n}'
+
+# Configs
+# TODO: Perhaps centralize all configs under ~/.config.
+alias source-zsh-config='source ~/.zshrc'
+alias edit-zsh-config="${EDITOR} ~/.zshrc"
+alias edit-vim-config="${EDITOR} ~/.vimrc"
+alias edit-git-config="${EDITOR} ~/.gitconfig"
+alias edit-ghostty-config="${EDITOR} ~/.config/ghostty/config"
+
+# -- Completion
+
+# Show completion menu on successive tab presses
+setopt AUTO_MENU
+# Automatically list choices on ambiguous completion
+setopt AUTO_LIST
+# Insert first match immediately on tab
+setopt MENU_COMPLETE
+# Case-insensitive globbing
+setopt NO_CASE_GLOB
+# Case-insensitive pattern matching
+setopt NO_CASE_MATCH
+# Include dotfiles in glob matches
+setopt DOT_GLOB
+# Enable extended globbing operators (#, ~, ^)
+setopt EXTENDED_GLOB
+# Append a slash to completed directory names
+setopt AUTO_PARAM_SLASH
+# Case-insensitive matching
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+# Highlight menu selections
+zstyle ':completion:*' menu select
+
+# -- History
+
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+
+# Save timestamp and duration with each entry
+setopt EXTENDED_HISTORY
+# Append to history file immediately
+setopt INC_APPEND_HISTORY
+# Share history across all sessions
+setopt SHARE_HISTORY
+# Expire duplicates first when history is full
+setopt HIST_EXPIRE_DUPS_FIRST
+# Don't record consecutive duplicate entries
+setopt HIST_IGNORE_DUPS
+# Remove older duplicate entries from history
+setopt HIST_IGNORE_ALL_DUPS
+# Don't show duplicates in history search
+setopt HIST_FIND_NO_DUPS
+# Strip extra whitespace from history entries
+setopt HIST_REDUCE_BLANKS
+# Don't record entries starting with a space
+setopt HIST_IGNORE_SPACE
+
+# -- Misc
+
+# cd by typing a directory name without cd
+setopt AUTO_CD
+# Push visited dirs onto the stack automatically
+setopt AUTO_PUSHD
+# Don't push duplicate directories onto the stack
+setopt PUSHD_IGNORE_DUPS
+# Don't print the dir stack after pushd/popd
+setopt PUSHD_SILENT
+# Suggest corrections for all arguments
+setopt CORRECT_ALL
+# Enable parameter and command substitution in prompts
+setopt PROMPT_SUBST
+
+# Print timing stats for commands that take longer than 5s
+REPORTTIME=5
+
+# -- Prompt
+
+# Run vcs_info before each prompt to populate $vcs_info_msg_0_
+precmd() { vcs_info }
+
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:git:*' formats '%F{white}(%f%F{red}%b%f%F{white})%u%c %f'
+zstyle ':vcs_info:git:*' check-for-changes true
+zstyle ':vcs_info:git:*' unstagedstr '!'
+zstyle ':vcs_info:git:*' stagedstr '?'
+
+# ● green/red based on last exit code | current path | git branch | % or #
+PROMPT='%(?.%F{245}●.%F{211}●%f) %F{211}%~%f %F{153}${vcs_info_msg_0_}%f%# '
+# Current time (HH:MM:SS) on the right
+RPROMPT='%F{245}%*%f'
